@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://accounts.google.com https://www.googleapis.com; media-src 'self' blob: data:; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self';" />
+  <meta name="theme-color" content="#4e0b1d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Slogam" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <title>Slogam — Kuñcitāṅghri Stavam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans+Grantha&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Serif+Devanagari:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#sloka-feed">Skip to ślokas</a>
+
+  <!-- Sign-In Gate -->
+  <div id="auth-gate" class="auth-gate hidden">
+    <div class="auth-card">
+      <img src="icon-192.png" alt="Slogam" class="auth-logo" width="64" height="64" />
+      <div id="auth-spinner" class="auth-spinner hidden" aria-hidden="true"></div>
+      <h1 id="auth-title">Slogam</h1>
+      <p class="auth-desc" id="auth-message">Sign in with your approved Gmail.</p>
+      <div id="auth-email-box" class="auth-email-box hidden">
+        <code id="auth-email-val"></code>
+        <button type="button" class="studio-btn" id="copy-auth-email-btn">Copy</button>
+      </div>
+      <div id="google-signin-mount" class="google-signin-mount"></div>
+      <div id="auth-actions" class="auth-actions hidden">
+        <button type="button" class="btn-secondary" id="auth-signout-btn">Switch account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="student-app">
+    <header class="site-header" id="site-header">
+      <div class="header-inner container">
+        <div class="brand-row">
+          <a href="#top" class="brand" aria-label="Slogam Home">
+            <img src="icon-192.png" alt="" class="brand-icon" width="36" height="36" />
+            <span class="brand-text">
+              <span class="brand-title">Slogam</span>
+              <span class="brand-sub" id="brand-sub-text">Kuñcitāṅghri Stavam</span>
+            </span>
+          </a>
+
+          <div class="header-actions">
+            <button type="button" class="pill-outline-btn hidden" id="pwa-install-btn">Install</button>
+            <a href="teacher.html" class="pill-outline-btn pill-outline-btn--accent hidden" id="teacher-panel-link">Admin</a>
+            <button type="button" class="pill-outline-btn hide-xs" id="layout-toggle" aria-pressed="false" title="Toggle grid or scroll view">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" />
+              </svg>
+              <span id="layout-toggle-label">Grid</span>
+            </button>
+            <button type="button" class="pill-outline-btn" id="open-progress-btn" aria-haspopup="dialog" aria-controls="progress-dialog">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20V10" /><path d="M18 20V4" /><path d="M6 20v-4" />
+              </svg>
+              <span class="progress-badge-label">Progress</span>
+              <span class="count-dot" id="header-progress-count">0</span>
+            </button>
+          </div>
+        </div>
+
+        <form class="search-pill" id="search-form" role="search" novalidate aria-label="Search or jump">
+          <div class="search-segment search-segment--grow">
+            <label for="search-input" class="sr-only">Search</label>
+            <input id="search-input" type="search" placeholder="Search śloka…" autocomplete="off" />
+          </div>
+          <span class="search-divider" aria-hidden="true"></span>
+          <div class="search-segment search-segment--jump">
+            <label for="jump-input" class="sr-only">Jump to number</label>
+            <input id="jump-input" type="number" inputmode="numeric" placeholder="# 1–315" />
+          </div>
+          <button type="submit" class="search-orb" aria-label="Search">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <div class="filter-bar">
+        <div class="container filter-bar__inner">
+          <div class="filter-group" role="group" aria-label="Script">
+            <button type="button" class="chip" data-global-script="deva" aria-pressed="true" lang="sa">देवनागरी</button>
+            <button type="button" class="chip" data-global-script="grantha" aria-pressed="false" lang="sa-Gran">𑌗𑍍𑌰𑌨𑍍𑌥</button>
+            <button type="button" class="chip" data-global-script="tamil" aria-pressed="false" lang="ta">தமிழ்</button>
+            <button type="button" class="chip" data-global-script="iast" aria-pressed="false">English</button>
+          </div>
+          <span class="filter-sep" aria-hidden="true"></span>
+          <div class="filter-group" role="group" aria-label="Filter">
+            <button type="button" class="chip chip--filter" data-filter="all" aria-pressed="true">All <span class="chip-count" id="count-all">315</span></button>
+            <button type="button" class="chip chip--filter" data-filter="requested" aria-pressed="false">Requested <span class="chip-count" id="count-requested">0</span></button>
+            <button type="button" class="chip chip--filter" data-filter="bookmarked" aria-pressed="false">Saved <span class="chip-count" id="count-bookmarked">0</span></button>
+            <button type="button" class="chip chip--filter" data-filter="recorded" aria-pressed="false">Recorded <span class="chip-count" id="count-recorded">0</span></button>
+            <button type="button" class="chip chip--filter" data-filter="practicing" aria-pressed="false">Practicing <span class="chip-count" id="count-practicing">0</span></button>
+            <button type="button" class="chip chip--filter" data-filter="memorized" aria-pressed="false">Memorized <span class="chip-count" id="count-memorized">0</span></button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="main-content container">
+      <div class="page-head-compact">
+        <h1 id="page-heading">Kuñcitāṅghri Stavam</h1>
+        <div class="intro-meta" aria-label="Stats">
+          <div class="stat-pill"><strong id="stat-shown">20</strong><span>shown</span></div>
+          <div class="stat-pill"><strong id="stat-recorded">0</strong><span>recorded</span></div>
+          <div class="stat-pill"><strong id="stat-memorized">0</strong><span>memorized</span></div>
+        </div>
+      </div>
+
+      <div id="access-banner" class="access-banner hidden" role="status"></div>
+      <section id="invocation-mount" class="invocation-mount" aria-label="Opening invocation"></section>
+
+      <div class="feed-meta-row">
+        <p class="feed-summary" id="feed-summary" role="status" aria-live="polite">Loading…</p>
+        <button type="button" class="text-btn hidden" id="reset-filters-btn">Clear</button>
+      </div>
+
+      <section id="sloka-feed" class="sloka-grid" aria-label="Ślokas"></section>
+
+      <div class="load-more-wrap" id="load-more-wrap">
+        <button type="button" class="btn-primary" id="load-more-btn">Show 20 more</button>
+        <button type="button" class="btn-secondary" id="load-all-btn">Show all</button>
+      </div>
+
+      <section id="colophon-mount" class="colophon-mount" aria-label="Closing colophon"></section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container credit-footer">
+        <p class="credit-line credit-line--en">Made with ❤️ by S. S. Kabilan Deekshithar</p>
+        <p class="credit-line credit-line--ta" lang="ta">ஆக்கம்: சு. சி. கபிலன் தீக்ஷிதர்</p>
+        <p class="credit-line credit-line--gr" lang="sa-Gran">𑌕𑌰𑍍𑌤𑌾: 𑌸𑍁. 𑌸𑌿. 𑌕𑌬𑌿𑌲𑌨𑍍 𑌦𑍀𑌕𑍍𑌷𑌿𑌤𑌰𑍍</p>
+        <p class="credit-line credit-line--sa" lang="sa">कर्ता: सु. सि. कपिलन् दीक्षितर्</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Progress & Account Dialog -->
+  <dialog id="progress-dialog" class="modal-dialog" aria-labelledby="progress-dialog-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="progress-dialog-title">Progress</h2>
+        <button type="button" class="icon-circle-btn" id="close-progress-btn" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="progress-stats-grid">
+          <div class="progress-stat"><span class="progress-stat__val" id="dlg-memorized">0</span><span class="progress-stat__lbl">Memorized</span></div>
+          <div class="progress-stat"><span class="progress-stat__val" id="dlg-practicing">0</span><span class="progress-stat__lbl">Practicing</span></div>
+          <div class="progress-stat"><span class="progress-stat__val" id="dlg-recorded">0</span><span class="progress-stat__lbl">Recorded</span></div>
+          <div class="progress-stat"><span class="progress-stat__val" id="dlg-bookmarked">0</span><span class="progress-stat__lbl">Saved</span></div>
+        </div>
+        <div class="progress-bar-track" aria-hidden="true"><div class="progress-bar-fill" id="dlg-progress-fill"></div></div>
+        <p class="modal-hint" id="dlg-progress-caption">0 / 315 (0%)</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary btn-danger-text" id="clear-marks-btn">Reset</button>
+        <button type="button" class="btn-secondary hidden" id="student-signout-btn">Sign Out</button>
+        <button type="button" class="btn-primary" id="done-progress-btn">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <button type="button" id="back-to-top-btn" class="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="config.js"></script>
+  <script src="shared.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

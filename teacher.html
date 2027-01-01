@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://accounts.google.com https://www.googleapis.com; media-src 'self' blob: data:; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self';" />
+  <meta name="theme-color" content="#4e0b1d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Slogam" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <title>Slogam — Control Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@500;600&family=Noto+Sans+Grantha&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Serif+Devanagari:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <div id="auth-gate" class="auth-gate">
+    <div class="auth-card">
+      <img src="icon-192.png" alt="Slogam" class="auth-logo" width="64" height="64" />
+      <div id="auth-spinner" class="auth-spinner hidden" aria-hidden="true"></div>
+      <h1 id="auth-title">Slogam</h1>
+      <p class="auth-desc" id="auth-message">Sign in with your Admin or Teacher Gmail.</p>
+      <div id="auth-email-box" class="auth-email-box hidden">
+        <code id="auth-email-val"></code>
+        <button type="button" class="studio-btn" id="copy-auth-email-btn">Copy</button>
+      </div>
+      <div id="google-signin-mount" class="google-signin-mount"></div>
+      <div id="auth-actions" class="auth-actions hidden">
+        <a href="index.html" class="btn-secondary">Back</a>
+        <button type="button" class="btn-primary" id="auth-signout-btn">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="teacher-app" class="hidden">
+    <header class="site-header">
+      <div class="header-inner container">
+        <div class="brand-row">
+          <a href="teacher.html" class="brand">
+            <img src="icon-192.png" alt="" class="brand-icon" width="36" height="36" />
+            <span class="brand-text">
+              <span class="brand-title" id="panel-title-text">Slogam</span>
+              <span class="brand-sub" id="teacher-identity">Control Panel</span>
+            </span>
+          </a>
+
+          <div class="header-actions">
+            <button type="button" class="pill-outline-btn hidden" id="pwa-install-btn">Install</button>
+            <a href="index.html" class="pill-outline-btn">Ślokas</a>
+            <button type="button" class="pill-outline-btn" id="teacher-refresh-btn">Refresh</button>
+            <button type="button" class="pill-outline-btn" id="teacher-signout-btn">Sign Out</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="container filter-bar__inner">
+          <div class="filter-group" role="tablist" aria-label="Control panel sections">
+            <button type="button" class="chip hidden" role="tab" id="tab-btn-teachers" data-tab="teachers" aria-controls="panel-teachers" aria-pressed="false" aria-selected="false">
+              Teachers <span class="chip-count" id="tab-count-teachers">0</span>
+            </button>
+            <button type="button" class="chip" role="tab" id="tab-btn-students" data-tab="students" aria-controls="panel-students" aria-pressed="true" aria-selected="true">
+              Students <span class="chip-count" id="tab-count-students">0</span>
+            </button>
+            <button type="button" class="chip" role="tab" id="tab-btn-audio" data-tab="audio" aria-controls="panel-audio" aria-pressed="false" aria-selected="false">
+              Audio <span class="chip-count" id="tab-count-audios">0</span>
+            </button>
+            <button type="button" class="chip" role="tab" id="tab-btn-submissions" data-tab="submissions" aria-controls="panel-submissions" aria-pressed="false" aria-selected="false">
+              Submissions <span class="chip-count" id="tab-count-subs">0</span>
+            </button>
+            <button type="button" class="chip" role="tab" id="tab-btn-proofread" data-tab="proofread" aria-controls="panel-proofread" aria-pressed="false" aria-selected="false">
+              Proofread <span class="chip-count" id="tab-count-verified">0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content container">
+      <section class="kpi-strip" aria-label="Overview">
+        <div class="kpi-card hidden" id="kpi-teachers-card"><span class="kpi-val" id="kpi-teachers">0</span><span class="kpi-lbl">Teachers</span></div>
+        <div class="kpi-card"><span class="kpi-val" id="kpi-students">0</span><span class="kpi-lbl">Students</span></div>
+        <div class="kpi-card"><span class="kpi-val" id="kpi-active">0</span><span class="kpi-lbl">Active</span></div>
+        <div class="kpi-card kpi-card--accent"><span class="kpi-val" id="kpi-review">0</span><span class="kpi-lbl">To Review</span></div>
+        <div class="kpi-card"><span class="kpi-val" id="kpi-masters">0</span><span class="kpi-lbl">Audios</span></div>
+      </section>
+
+      <!-- TEACHERS (Admin) -->
+      <section id="panel-teachers" class="lms-panel hidden" role="tabpanel" aria-labelledby="tab-btn-teachers">
+        <div class="panel-toolbar">
+          <h2 class="section-heading" style="margin:0;">Teachers</h2>
+          <button type="button" class="btn-primary btn-sm-pill" id="open-add-teacher-btn">+ Add Teacher</button>
+        </div>
+        <div id="teachers-grid" class="students-grid"></div>
+      </section>
+
+      <!-- STUDENTS -->
+      <section id="panel-students" class="lms-panel" role="tabpanel" aria-labelledby="tab-btn-students">
+        <div class="panel-toolbar">
+          <div class="search-pill search-pill--compact">
+            <div class="search-segment search-segment--grow">
+              <label for="student-search" class="sr-only">Search students</label>
+              <input id="student-search" type="search" placeholder="Search name or Gmail…" autocomplete="off" />
+            </div>
+          </div>
+          <div class="toolbar-right">
+            <select id="admin-teacher-filter" class="select-compact hidden" aria-label="Filter by teacher"></select>
+            <div class="filter-group" role="group" aria-label="Filter students">
+              <button type="button" class="chip" data-student-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="chip" data-student-filter="active" aria-pressed="false">Active</button>
+              <button type="button" class="chip" data-student-filter="paused" aria-pressed="false">Paused</button>
+              <button type="button" class="chip hidden" data-student-filter="unassigned" aria-pressed="false" id="filter-unassigned-btn">Unassigned</button>
+              <button type="button" class="chip" data-student-filter="review" aria-pressed="false">Review</button>
+            </div>
+            <button type="button" class="btn-primary btn-sm-pill" id="open-add-student-btn">+ Add Student</button>
+          </div>
+        </div>
+        <div id="students-grid" class="students-grid"></div>
+      </section>
+
+      <!-- MASTER AUDIO -->
+      <section id="panel-audio" class="lms-panel hidden" role="tabpanel" aria-labelledby="tab-btn-audio">
+        <div class="studio-upload-card">
+          <div class="studio-upload-card__head">
+            <h2>Master Audio</h2>
+            <p class="intro-desc">Stored in your Google Drive (<code>Slogam_Teacher_Master_Audio</code>).</p>
+          </div>
+          <div class="drive-connect-bar" id="drive-connect-bar">
+            <div class="drive-status">
+              <span class="role-chip role-chip--paused" id="drive-status-chip">Drive Not Connected</span>
+              <span class="rec-note" id="drive-status-note">Connect Google Drive to store recordings.</span>
+            </div>
+            <button type="button" class="studio-btn studio-btn--play" id="connect-drive-btn">Connect Drive</button>
+          </div>
+          <div class="form-grid">
+            <label class="field"><span>Śloka # (0 = Invocation, 1–315)</span><input type="number" id="master-sloka-n" min="0" max="315" value="1" /></label>
+            <label class="field"><span>Title (optional)</span><input type="text" id="master-title" placeholder="Title" /></label>
+          </div>
+          <div class="master-capture-row">
+            <button type="button" class="studio-btn studio-btn--record" id="master-rec-btn"><span class="rec-dot" aria-hidden="true"></span><span id="master-rec-label">Record</span></button>
+            <button type="button" class="studio-btn" id="master-upload-btn">Upload Audio</button>
+            <input type="file" id="master-file-input" accept="audio/*" class="sr-only" />
+            <span class="time-code" id="master-draft-info">No audio</span>
+          </div>
+          <div id="master-waveform-wrap" class="waveform-wrap hidden" role="status">
+            <span class="time-code" id="master-rec-timer">0:00</span>
+            <div class="waveform-bars" id="master-wave-bars">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <span class="time-code">Recording…</span>
+          </div>
+          <div id="master-preview-wrap" class="hidden"><audio id="master-preview-audio" controls class="full-audio"></audio></div>
+          <div class="visibility-box">
+            <span class="field-lbl">Access</span>
+            <div class="radio-row">
+              <label class="radio-pill"><input type="radio" name="master-vis" value="all" checked /><span>All my students</span></label>
+              <label class="radio-pill"><input type="radio" name="master-vis" value="selected" /><span>Selected students</span></label>
+            </div>
+            <div id="master-student-picker" class="checkbox-grid hidden"></div>
+          </div>
+          <div class="form-actions"><button type="button" class="btn-primary" id="master-publish-btn" disabled>Save &amp; Publish</button></div>
+        </div>
+        <h3 class="section-heading">Published Audios</h3>
+        <div id="master-audio-list" class="audio-list"></div>
+      </section>
+
+      <!-- SUBMISSIONS -->
+      <section id="panel-submissions" class="lms-panel hidden" role="tabpanel" aria-labelledby="tab-btn-submissions">
+        <div class="panel-toolbar">
+          <div class="filter-group" role="group" aria-label="Filter submissions">
+            <button type="button" class="chip" data-sub-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="chip" data-sub-filter="submitted" aria-pressed="false">Review</button>
+            <button type="button" class="chip" data-sub-filter="requested" aria-pressed="false">Waiting</button>
+            <button type="button" class="chip" data-sub-filter="rerecord" aria-pressed="false">Re-record</button>
+            <button type="button" class="chip" data-sub-filter="approved" aria-pressed="false">Approved</button>
+          </div>
+        </div>
+        <div id="submissions-list" class="submissions-grid"></div>
+      </section>
+
+      <!-- PROOFREAD -->
+      <section id="panel-proofread" class="lms-panel hidden" role="tabpanel" aria-labelledby="tab-btn-proofread">
+        <div class="panel-toolbar">
+          <div class="search-pill search-pill--compact">
+            <div class="search-segment search-segment--grow">
+              <label for="proofread-search" class="sr-only">Search śloka</label>
+              <input id="proofread-search" type="search" placeholder="Search śloka # or text…" autocomplete="off" />
+            </div>
+          </div>
+          <div class="toolbar-right">
+            <div class="filter-group" role="group" aria-label="Filter proofreading">
+              <button type="button" class="chip" data-pr-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="chip" data-pr-filter="unverified" aria-pressed="false">Unverified</button>
+              <button type="button" class="chip" data-pr-filter="verified" aria-pressed="false">Verified ✓</button>
+              <button type="button" class="chip" data-pr-filter="history" aria-pressed="false">History</button>
+            </div>
+          </div>
+        </div>
+        <div id="proofread-mount"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container credit-footer">
+        <p class="credit-line credit-line--en">Made with ❤️ by S. S. Kabilan Deekshithar</p>
+        <p class="credit-line credit-line--ta" lang="ta">ஆக்கம்: சு. சி. கபிலன் தீக்ஷிதர்</p>
+        <p class="credit-line credit-line--gr" lang="sa-Gran">𑌕𑌰𑍍𑌤𑌾: 𑌸𑍁. 𑌸𑌿. 𑌕𑌬𑌿𑌲𑌨𑍍 𑌦𑍀𑌕𑍍𑌷𑌿𑌤𑌰𑍍</p>
+        <p class="credit-line credit-line--sa" lang="sa">कर्ता: सु. सि. कपिलन् दीक्षितर्</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Dialogs -->
+  <dialog id="teacher-dialog" class="modal-dialog" aria-labelledby="teacher-dialog-title">
+    <form id="teacher-form" class="modal-card" method="dialog">
+      <div class="modal-head">
+        <h2 id="teacher-dialog-title">Add Teacher</h2>
+        <button type="button" class="icon-circle-btn" data-close-dialog="teacher-dialog" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div class="modal-body form-stack">
+        <p class="modal-error rec-note--err hidden" role="alert"></p>
+        <label class="field"><span>Gmail ID *</span><input type="email" id="tch-email" required placeholder="teacher@gmail.com" /></label>
+        <label class="field"><span>Name</span><input type="text" id="tch-name" /></label>
+        <div class="form-grid">
+          <label class="field"><span>Batch</span><input type="text" id="tch-batch" /></label>
+          <label class="field field--checkbox"><input type="checkbox" id="tch-active" checked /><span>Active</span></label>
+        </div>
+        <label class="field"><span>Notes</span><textarea id="tch-notes" rows="2"></textarea></label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" data-close-dialog="teacher-dialog">Cancel</button>
+        <button type="submit" class="btn-primary" id="tch-save-btn">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="student-dialog" class="modal-dialog" aria-labelledby="student-dialog-title">
+    <form id="student-form" class="modal-card" method="dialog">
+      <div class="modal-head">
+        <h2 id="student-dialog-title">Add Student</h2>
+        <button type="button" class="icon-circle-btn" data-close-dialog="student-dialog" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div class="modal-body form-stack">
+        <p class="modal-error rec-note--err hidden" role="alert"></p>
+        <label class="field"><span>Gmail ID *</span><input type="email" id="stu-email" required placeholder="student@gmail.com" /></label>
+        <label class="field"><span>Name</span><input type="text" id="stu-name" /></label>
+        <div class="form-grid">
+          <label class="field hidden" id="stu-teacher-field"><span>Teacher</span><select id="stu-teacher"></select></label>
+          <label class="field"><span>Batch</span><input type="text" id="stu-batch" /></label>
+        </div>
+        <div class="form-grid">
+          <label class="field"><span>Unlocked # (1–315)</span><input type="number" id="stu-unlocked" min="1" max="315" value="10" /></label>
+          <label class="field field--checkbox"><input type="checkbox" id="stu-active" checked /><span>Active</span></label>
+        </div>
+        <label class="field"><span>Notes</span><textarea id="stu-notes" rows="2"></textarea></label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" data-close-dialog="student-dialog">Cancel</button>
+        <button type="submit" class="btn-primary" id="stu-save-btn">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="request-dialog" class="modal-dialog" aria-labelledby="request-dialog-title">
+    <form id="request-form" class="modal-card" method="dialog">
+      <div class="modal-head">
+        <h2 id="request-dialog-title">Request Audio</h2>
+        <button type="button" class="icon-circle-btn" data-close-dialog="request-dialog" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div class="modal-body form-stack">
+        <p class="modal-error rec-note--err hidden" role="alert"></p>
+        <p class="modal-hint" id="req-target-label"></p>
+        <input type="hidden" id="req-student-email" />
+        <label class="field"><span>Śloka #</span><input type="number" id="req-sloka-n" min="1" max="315" value="1" required /></label>
+        <label class="field"><span>Note</span><textarea id="req-note" rows="3"></textarea></label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" data-close-dialog="request-dialog">Cancel</button>
+        <button type="submit" class="btn-primary" id="req-submit-btn">Send</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="audio-vis-dialog" class="modal-dialog" aria-labelledby="audio-vis-title">
+    <form id="audio-vis-form" class="modal-card" method="dialog">
+      <div class="modal-head">
+        <h2 id="audio-vis-title">Audio Access</h2>
+        <button type="button" class="icon-circle-btn" data-close-dialog="audio-vis-dialog" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div class="modal-body form-stack">
+        <p class="modal-error rec-note--err hidden" role="alert"></p>
+        <input type="hidden" id="edit-audio-id" />
+        <label class="field"><span>Title</span><input type="text" id="edit-audio-title" /></label>
+        <div class="radio-row">
+          <label class="radio-pill"><input type="radio" name="edit-audio-vis" value="all" /><span>All my students</span></label>
+          <label class="radio-pill"><input type="radio" name="edit-audio-vis" value="selected" /><span>Selected students</span></label>
+        </div>
+        <div id="edit-audio-student-picker" class="checkbox-grid hidden"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" data-close-dialog="audio-vis-dialog">Cancel</button>
+        <button type="submit" class="btn-primary" id="edit-audio-save-btn">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <button type="button" id="back-to-top-btn" class="back-to-top" aria-label="Back to top" title="Back to top">↑</button>
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="config.js"></script>
+  <script src="shared.js"></script>
+  <script src="teacher.js"></script>
+</body>
+</html>
